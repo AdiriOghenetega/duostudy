@@ -4,6 +4,7 @@ import DateTimePicker, {
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
+  Keyboard,
   Linking,
   Platform,
   Pressable,
@@ -56,6 +57,10 @@ export function SettingsScreen({ onBack }: SettingsScreenProps = {}) {
   } = useStudy();
 
   const [customGoalInput, setCustomGoalInput] = useState<string | null>(null);
+  const [goalFeedback, setGoalFeedback] = useState<{
+    readonly tone: 'success' | 'error';
+    readonly message: string;
+  } | null>(null);
   const [activeIosPicker, setActiveIosPicker] =
     useState<ReminderPickerTarget | null>(null);
   const [iosPickerDraft, setIosPickerDraft] = useState<Date>(() =>
@@ -89,28 +94,55 @@ export function SettingsScreen({ onBack }: SettingsScreenProps = {}) {
     }
   };
 
-  const applyDailyGoal = async (rawGoal: number): Promise<void> => {
+  const formatGoalSavedMessage = (goal: number, wasClamped: boolean): string => {
+    const unit = goal === 1 ? 'question' : 'questions';
+    const clampNote = wasClamped ? ' (clamped to 1–50)' : '';
+    return `Saved: ${goal} ${unit} per day${clampNote}.`;
+  };
+
+  const applyDailyGoal = async (
+    rawGoal: number,
+    wasClamped: boolean = false
+  ): Promise<void> => {
     const clamped = clampDailyGoal(rawGoal);
+    const clampedChanged = wasClamped || clamped !== Math.floor(rawGoal);
     setCustomGoalInput(null);
-    if (clamped === settings.dailyGoal) {
-      return;
+    if (clamped !== settings.dailyGoal) {
+      await updateSettings({
+        ...settings,
+        dailyGoal: clamped,
+      });
     }
-    await updateSettings({
-      ...settings,
-      dailyGoal: clamped,
+    setGoalFeedback({
+      tone: 'success',
+      message: formatGoalSavedMessage(clamped, clampedChanged),
     });
   };
 
   const handleApplyCustomGoal = (): void => {
+    Keyboard.dismiss();
+
     if (customGoalInput === null) {
+      setGoalFeedback({
+        tone: 'success',
+        message: formatGoalSavedMessage(settings.dailyGoal, false),
+      });
       return;
     }
-    const parsed = Number.parseInt(customGoalInput, 10);
-    if (Number.isNaN(parsed)) {
+
+    const trimmed = customGoalInput.trim();
+    if (trimmed.length === 0 || !/^-?\d+$/.test(trimmed)) {
       setCustomGoalInput(null);
+      setGoalFeedback({
+        tone: 'error',
+        message: 'Enter a whole number between 1 and 50.',
+      });
       return;
     }
-    void applyDailyGoal(parsed);
+
+    const parsed = Number.parseInt(trimmed, 10);
+    const wasOutOfBounds = parsed < MIN_DAILY_GOAL || parsed > MAX_DAILY_GOAL;
+    void applyDailyGoal(parsed, wasOutOfBounds);
   };
 
   const handleSelectAllTopics = (): void => {
@@ -303,7 +335,10 @@ export function SettingsScreen({ onBack }: SettingsScreenProps = {}) {
             accessibilityLabel="Custom daily goal"
             keyboardType="number-pad"
             value={customGoalInput ?? String(settings.dailyGoal)}
-            onChangeText={setCustomGoalInput}
+            onChangeText={(text) => {
+              setGoalFeedback(null);
+              setCustomGoalInput(text);
+            }}
             onSubmitEditing={handleApplyCustomGoal}
             placeholder="1-50"
             placeholderTextColor={theme.textSecondary}
@@ -312,17 +347,56 @@ export function SettingsScreen({ onBack }: SettingsScreenProps = {}) {
               {
                 color: theme.text,
                 backgroundColor: theme.surfaceSubtle,
-                borderColor: theme.border,
+                borderColor:
+                  customGoalInput !== null &&
+                  customGoalInput.trim() !== String(settings.dailyGoal)
+                    ? theme.primary
+                    : theme.border,
               },
             ]}
           />
           <Button
-            variant="secondary"
+            variant={
+              customGoalInput !== null &&
+              customGoalInput.trim() !== String(settings.dailyGoal)
+                ? 'primary'
+                : 'secondary'
+            }
             label="Apply"
             accessibilityLabel="Apply custom daily goal"
             onPress={handleApplyCustomGoal}
           />
         </View>
+
+        {goalFeedback !== null ? (
+          <View
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            style={[
+              styles.goalFeedbackBox,
+              {
+                backgroundColor:
+                  goalFeedback.tone === 'success'
+                    ? theme.successMuted
+                    : theme.dangerMuted,
+                borderColor:
+                  goalFeedback.tone === 'success' ? theme.success : theme.danger,
+              },
+            ]}>
+            <Text
+              style={[
+                styles.goalFeedbackText,
+                {
+                  color:
+                    goalFeedback.tone === 'success'
+                      ? theme.success
+                      : theme.danger,
+                },
+              ]}>
+              {goalFeedback.message}
+            </Text>
+          </View>
+        ) : null}
       </Card>
 
       {/* 2. Topic Filter */}
@@ -646,6 +720,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
+  },
+  goalFeedbackBox: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+  },
+  goalFeedbackText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   goalInput: {
     flex: 1,

@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react-native';
-import { Platform, type AppStateStatus } from 'react-native';
+import { Keyboard, Platform, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
@@ -480,6 +480,76 @@ describe('SettingsScreen and reminder lifecycle', () => {
     expect(scheduledList).toHaveLength(0);
     expect(
       screen.getByRole('button', { name: 'Open System Settings' })
+    ).toBeTruthy();
+  });
+
+  it('shows immediate confirmation feedback and dismisses keyboard when Apply is tapped (after typing, clamping, or stepper adjustment)', async () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    const clock = new MutableClock(new Date(2026, 11, 31, 10, 0, 0));
+    const repository = createStudyRepository({
+      store: createInMemoryKvStore(),
+      clock,
+    });
+
+    await render(
+      <SafeAreaProvider initialMetrics={TEST_SAFE_AREA_METRICS}>
+        <StudyProvider
+          repository={repository}
+          clock={clock}
+          bankResult={sampleBank}>
+          <SettingsScreen />
+        </StudyProvider>
+      </SafeAreaProvider>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText('Current daily goal 5 questions')
+      ).toBeTruthy();
+    });
+
+    // 1. Adjust via '+' stepper -> shows saved feedback, and tapping Apply still responds with confirmation & dismisses keyboard
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Increase daily goal' })
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Saved: 6 questions per day.')).toBeTruthy();
+    });
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Apply custom daily goal' })
+    );
+    expect(dismissSpy).toHaveBeenCalled();
+    expect(screen.getByText('Saved: 6 questions per day.')).toBeTruthy();
+
+    // 2. Type custom goal 15 -> feedback clears while editing, Apply saves & confirms
+    await fireEvent.changeText(screen.getByLabelText('Custom daily goal'), '15');
+    expect(screen.queryByText('Saved: 6 questions per day.')).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Apply custom daily goal' })
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Saved: 15 questions per day.')).toBeTruthy();
+    });
+
+    // 3. Out-of-bounds value 99 -> clamps to 50 and explains clamping
+    await fireEvent.changeText(screen.getByLabelText('Custom daily goal'), '99');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Apply custom daily goal' })
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText('Saved: 50 questions per day (clamped to 1–50).')
+      ).toBeTruthy();
+    });
+
+    // 4. Empty input -> shows validation error banner and restores valid number in input
+    await fireEvent.changeText(screen.getByLabelText('Custom daily goal'), '   ');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Apply custom daily goal' })
+    );
+    expect(
+      screen.getByText('Enter a whole number between 1 and 50.')
     ).toBeTruthy();
   });
 });
