@@ -1,0 +1,407 @@
+{
+  "batchId": "01-fundamentals",
+  "topic": "fundamentals",
+  "status": "draft",
+  "questions": [
+    {
+      "id": "fund-mcq-001",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "sli-slo-sla",
+      "difficulty": 1,
+      "prompt": "How do an SLI, an SLO, and an SLA relate to one another?",
+      "options": [
+        "An SLI is a legal penalty, an SLO is a raw metric, and an SLA is an internal dashboard",
+        "An SLI is the quantitative measure, an SLO is the target for that measure, and an SLA is a contract with consequences if targets are missed",
+        "All three are interchangeable names for server uptime",
+        "An SLA must be stricter than the internal SLO so engineers get early warning"
+      ],
+      "answerIndex": 1,
+      "hint": "Indicator -> Objective -> Agreement.",
+      "explanation": "An SLI measures behaviour (such as request latency or error rate), an SLO sets the target range for that SLI, and an SLA attaches business or contractual consequences to missing targets.",
+      "sourceUrl": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 4 ('Indicators', 'Objectives', and 'Agreements' sections)."
+    },
+    {
+      "id": "fund-mcq-002",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "sli-slo-sla",
+      "difficulty": 2,
+      "prompt": "Why keep an internal SLO tighter than the external SLA promised to customers?",
+      "options": [
+        "It eliminates the need to collect client-side metrics",
+        "It gives engineers a safety buffer to detect and fix degradation before breaching customer commitments",
+        "It guarantees zero unplanned downtime across all regions",
+        "It lets teams skip load testing before launches"
+      ],
+      "answerIndex": 1,
+      "hint": "Respond before users feel the breach.",
+      "explanation": "A tighter internal objective creates an operational margin so chronic issues or regressions trigger engineering action before external SLA thresholds are crossed.",
+      "sourceUrl": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 4 ('Keep a safety margin' under 'SLOs Set Expectations')."
+    },
+    {
+      "id": "fund-mcq-003",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "error-budgets",
+      "difficulty": 2,
+      "prompt": "A service has a quarterly request-success SLO of 99.999% and serves 1,000,000,000 queries in the quarter. How many failed queries fit within its quarterly error budget?",
+      "options": [
+        "1,000 failed queries",
+        "10,000 failed queries",
+        "100,000 failed queries",
+        "1,000,000 failed queries"
+      ],
+      "answerIndex": 1,
+      "hint": "1 - 0.99999 = 0.00001 (0.001%).",
+      "explanation": "At 99.999% target availability, the allowed failure rate is 0.001% (10^-5). Multiplying 10^9 queries by 10^-5 gives an error budget of 10,000 failed queries.",
+      "sourceUrl": "https://sre.google/sre-book/embracing-risk/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 3 ('Forming Your Error Budget': 99.999% SLO yields a 0.001% failure budget)."
+    },
+    {
+      "id": "fund-mcq-004",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "availability",
+      "difficulty": 1,
+      "prompt": "Assuming no planned maintenance exemptions, roughly how much total downtime per year does 'four nines' (99.99%) availability allow?",
+      "options": [
+        "About 3.65 days",
+        "About 8.76 hours",
+        "About 52.6 minutes",
+        "About 5.26 minutes"
+      ],
+      "answerIndex": 2,
+      "hint": "One tenth of 99.9%'s ~8.76 hours.",
+      "explanation": "99.99% availability permits 0.01% unavailability: 0.0001 x 525,600 minutes = 52.56 minutes per year (about 4.32 minutes per month).",
+      "sourceUrl": "https://sre.google/sre-book/availability-table/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Appendix A ('Table 1-1. Availability table': 99.99% = 52.6 minutes/year)."
+    },
+    {
+      "id": "fund-mcq-005",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "availability",
+      "difficulty": 2,
+      "prompt": "Why is yield-based availability (successful requests divided by total requests) often better than pure uptime duration for a globally distributed service?",
+      "options": [
+        "It hides errors during off-peak hours completely",
+        "It captures partial regional outages and weights availability by real user traffic volume",
+        "It requires no server or client instrumentation",
+        "It always produces a higher percentage than time-based uptime"
+      ],
+      "answerIndex": 1,
+      "hint": "A multi-region service is rarely 100% down everywhere at once.",
+      "explanation": "Fault-isolated services are often partially up while one zone or shard degrades; request-success rate reflects the true fraction of user operations affected.",
+      "sourceUrl": "https://sre.google/sre-book/embracing-risk/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 3 ('Aggregate availability' under 'Measuring Service Risk')."
+    },
+    {
+      "id": "fund-mcq-006",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "queueing-and-concurrency",
+      "difficulty": 2,
+      "prompt": "By Little's Law (L = lambda * W), an API receives 500 requests/second and each request spends an average of 200 ms in the system. How many requests are in flight on average?",
+      "options": [
+        "25 in-flight requests",
+        "100 in-flight requests",
+        "1,000 in-flight requests",
+        "2,500 in-flight requests"
+      ],
+      "answerIndex": 1,
+      "hint": "Convert 200 ms to 0.2 seconds before multiplying.",
+      "explanation": "L = 500 requests/s x 0.2 s = 100 concurrent in-flight requests on average. If downstream latency rises to 2 seconds at the same arrival rate, concurrency jumps to 1,000.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Little%27s_law",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Wikipedia 'Little's law' (L = lambda * W algebraic theorem and response-time examples)."
+    },
+    {
+      "id": "fund-mcq-007",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "stateless-architecture",
+      "difficulty": 1,
+      "prompt": "Why do horizontally scaled web tiers avoid storing user session state only in local process memory ('sticky sessions')?",
+      "options": [
+        "In-memory reads are slower than cross-network disk reads",
+        "Process restarts, deploys, or load-balancer rerouting lose local state and prevent any replica from serving any request",
+        "HTTP forbids sending cookies through a load balancer",
+        "Stateless processes cannot connect to relational databases"
+      ],
+      "answerIndex": 1,
+      "hint": "Any replica should handle the next request.",
+      "explanation": "Share-nothing stateless processes let any instance handle any request and tolerate sudden process replacement; durable or shared session data belongs in an external store.",
+      "sourceUrl": "https://12factor.net/processes",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in The Twelve-Factor App VI. Processes (stateless share-nothing processes vs sticky sessions)."
+    },
+    {
+      "id": "fund-mcq-008",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "scaling",
+      "difficulty": 1,
+      "prompt": "Separating HTTP request handling into 'web' processes and slow background jobs into 'worker' processes primarily improves what?",
+      "options": [
+        "Eliminating the need for an operating system process manager",
+        "Independent horizontal scaling and workload isolation between interactive traffic and background work",
+        "Running the entire application inside a single thread without network calls",
+        "Removing all database writes from background jobs"
+      ],
+      "answerIndex": 1,
+      "hint": "Different workload shapes scale along different axes.",
+      "explanation": "Assigning distinct workloads to separate process types lets teams scale web concurrency for traffic spikes without starving or over-provisioning background workers.",
+      "sourceUrl": "https://12factor.net/concurrency",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in The Twelve-Factor App VIII. Concurrency ('Scale out via the process model')."
+    },
+    {
+      "id": "fund-mcq-009",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "disposability",
+      "difficulty": 2,
+      "prompt": "What should a disposable HTTP server process do when it receives SIGTERM during a rolling deploy or scale-down?",
+      "options": [
+        "Exit immediately via SIGKILL without closing sockets",
+        "Stop accepting new connections on its listening port, finish in-flight requests, and then exit",
+        "Keep accepting new traffic indefinitely until clients disconnect",
+        "Flush its database tables before terminating"
+      ],
+      "answerIndex": 1,
+      "hint": "Drain cleanly without dropping active callers.",
+      "explanation": "Graceful shutdown refuses new requests while letting short in-flight requests complete; background workers return unfinished reentrant/idempotent jobs to the queue.",
+      "sourceUrl": "https://12factor.net/disposability",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in The Twelve-Factor App IX. Disposability (fast startup and graceful SIGTERM shutdown)."
+    },
+    {
+      "id": "fund-mcq-010",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "control-vs-data-plane",
+      "difficulty": 2,
+      "prompt": "In cloud and distributed system architecture, what distinguishes the control plane from the data plane?",
+      "options": [
+        "The control plane serves every end-user read, while the data plane only runs nightly backups",
+        "The control plane configures, provisions, and propagates system changes, while the data plane executes steady-state request/packet work",
+        "The data plane always has more moving parts and lower throughput than the control plane",
+        "They must run inside the same process to achieve high availability"
+      ],
+      "answerIndex": 1,
+      "hint": "Launching or reconfiguring resources vs serving live traffic.",
+      "explanation": "Data planes typically run at orders-of-magnitude higher volume with fewer moving parts and are engineered to keep working even if the control plane is temporarily impaired.",
+      "sourceUrl": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in AWS Builders' Library 'Static stability using Availability Zones' ('Static stability' section on control plane vs data plane)."
+    },
+    {
+      "id": "fund-mcq-011",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "fault-isolation",
+      "difficulty": 3,
+      "prompt": "An active-active service runs across 3 Availability Zones and wants static stability if 1 entire AZ fails without launching new instances during the outage. How much total capacity should be provisioned?",
+      "options": [
+        "Exactly 100% of peak load split 33% per AZ",
+        "At least 150% of peak load so each of the 3 AZs runs at <= 66% of its tested capacity",
+        "300% of peak load in a single AZ with cold backups",
+        "50% of peak load, relying on auto-scaling after an AZ fails"
+      ],
+      "answerIndex": 1,
+      "hint": "Any 2 surviving AZs must carry 100% of peak traffic immediately.",
+      "explanation": "Running 3 AZs at <= 66% utilization (50% overprovisioning overall) ensures the remaining 2 AZs absorb full load immediately without depending on the control plane to launch capacity mid-incident.",
+      "sourceUrl": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in AWS Builders' Library 'Static stability using Availability Zones' ('Active-active on Availability Zones example': 3 AZs overprovisioned by 50% / 66% load)."
+    },
+    {
+      "id": "fund-mcq-012",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "timeouts-and-retries",
+      "difficulty": 3,
+      "prompt": "A request traverses a 4-tier call chain (Client -> Gateway -> Service -> DB). If the DB is overloaded and each of the 3 upstream tiers independently retries 3 times (4 total attempts per tier), how many DB attempts can one user action trigger?",
+      "options": [
+        "7 attempts",
+        "12 attempts",
+        "16 attempts",
+        "64 attempts"
+      ],
+      "answerIndex": 3,
+      "hint": "Independent retries across layers multiply: 4 x 4 x 4.",
+      "explanation": "Multi-layer retries multiply combinatorially (4^3 = 64 attempts), amplifying load on an already struggling dependency. Retry at a single layer with backoff, jitter, and retry budgets.",
+      "sourceUrl": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 22 ('Retries': 3 layers each issuing 3 retries / 4 attempts produces 4^3 = 64 database attempts)."
+    },
+    {
+      "id": "fund-mcq-013",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "timeouts-and-retries",
+      "difficulty": 2,
+      "prompt": "Why add random jitter to exponential backoff when clients retry failed RPCs?",
+      "options": [
+        "To guarantee retries arrive in strict FIFO order",
+        "To break correlation so synchronized clients do not retry in coordinated waves against a recovering service",
+        "To bypass TLS handshake verification on reconnect",
+        "To allow non-idempotent writes to execute without tokens"
+      ],
+      "answerIndex": 1,
+      "hint": "Prevent synchronized retry storms.",
+      "explanation": "Without jitter, clients that failed during the same spike back off for identical intervals and hammer the downstream service simultaneously on every retry wave.",
+      "sourceUrl": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in AWS Builders' Library 'Timeouts, retries, and backoff with jitter' ('Jitter' section)."
+    },
+    {
+      "id": "fund-mcq-014",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "overload-and-backpressure",
+      "difficulty": 3,
+      "prompt": "What problem does RPC deadline propagation solve across a multi-hop microservice call tree?",
+      "options": [
+        "It stops downstream services from burning CPU and threads on requests whose upstream caller has already timed out",
+        "It encrypts payload headers between availability zones",
+        "It replaces load balancers with DNS round-robin",
+        "It removes the need to set any client timeout at the edge"
+      ],
+      "answerIndex": 0,
+      "hint": "You get no credit for finishing work after the caller gave up.",
+      "explanation": "Propagating remaining deadline budget lets each hop abort doomed requests immediately instead of using hardcoded long timeouts after upstream callers already timed out.",
+      "sourceUrl": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 22 ('Deadline propagation' under 'Latency and Deadlines')."
+    },
+    {
+      "id": "fund-mcq-015",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "caching-dependencies",
+      "difficulty": 3,
+      "prompt": "What is the operational difference between a 'latency cache' and a 'capacity cache'?",
+      "options": [
+        "A latency cache stores data on disk, whereas a capacity cache only uses CPU registers",
+        "With a latency cache the backend can survive full load on a cold cache; with a capacity cache an empty cache will overload the backend",
+        "A capacity cache never expires keys, whereas a latency cache has a 1 ms TTL",
+        "Only a latency cache can be shared across multiple frontend servers"
+      ],
+      "answerIndex": 1,
+      "hint": "What happens to your database right after a full cache restart?",
+      "explanation": "When a cache becomes a capacity dependency, a cold restart sends 100% of reads to backends that cannot carry peak load alone, requiring cache warming, load shedding, or extra provisioning.",
+      "sourceUrl": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 22 ('Slow Startup and Cold Caching': latency cache vs capacity cache distinction)."
+    },
+    {
+      "id": "fund-mcq-016",
+      "type": "mcq",
+      "topic": "fundamentals",
+      "subtopic": "overload-and-backpressure",
+      "difficulty": 2,
+      "prompt": "Why can modeling backend capacity purely as a fixed 'queries per second' (QPS) limit fail in production?",
+      "options": [
+        "QPS cannot be measured over a 1-minute window",
+        "Request CPU and memory cost shifts across query shapes, traffic mixes, and code deploys, making raw QPS a moving target",
+        "Load balancers only inspect disk IOPS",
+        "CPU utilization always drops when garbage collection pressure increases"
+      ],
+      "answerIndex": 1,
+      "hint": "Not all queries cost the same CPU or RAM.",
+      "explanation": "Because request cost varies with client behaviour, payload size, and releases, provisioning and shedding based on actual resource utilization (such as CPU and memory pressure) is far more robust than static QPS caps.",
+      "sourceUrl": "https://sre.google/sre-book/handling-overload/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 21 ('The Pitfalls of \"Queries per Second\"')."
+    },
+    {
+      "id": "fund-open-001",
+      "type": "open",
+      "topic": "fundamentals",
+      "subtopic": "sli-slo-sla",
+      "difficulty": 2,
+      "prompt": "Define SLIs, SLOs, and an error-budget policy for a user-facing checkout API.",
+      "checklist": [
+        "Pick user-centric SLIs (request success yield and high-percentile latency such as p95/p99, not mean)",
+        "State explicit measurement windows and where metrics are collected",
+        "Set realistic SLO targets (< 100%) aligned with business risk and cost",
+        "Derive the quantitative error budget (1 - SLO) over a rolling window",
+        "Define concrete actions when error budget burns down (freeze feature pushes, prioritize reliability/testing, keep internal SLO tighter than external SLA)"
+      ],
+      "hint": "Cover what you measure, the target, the allowed failure budget, and the release control loop.",
+      "explanation": "Strong reliability governance ties user-meaningful percentile latency and yield SLIs to realistic SLO targets, computes the remaining error budget, and uses that budget to balance release velocity against stability work.",
+      "sourceUrl": "https://sre.google/sre-book/service-level-objectives/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified across Google SRE Book Ch. 4 ('Service Level Objectives') and Ch. 3 ('Forming Your Error Budget')."
+    },
+    {
+      "id": "fund-open-002",
+      "type": "open",
+      "topic": "fundamentals",
+      "subtopic": "overload-and-backpressure",
+      "difficulty": 3,
+      "prompt": "A 3-tier web service enters a cascading failure during a traffic spike and stays crashed even after traffic drops slightly below normal peak. Explain why and how to design against it.",
+      "checklist": [
+        "Explain positive-feedback overload (crashed replicas shift more load onto survivors; cold caches and GC/thread exhaustion lower effective capacity)",
+        "Bound server queues and shed excess load early (e.g., fast 503s or criticality-based shedding) instead of queueing unboundedly",
+        "Propagate RPC deadlines and cancellations so backends drop timed-out work",
+        "Constrain retries to a single layer with exponential backoff, jitter, and a per-client retry budget",
+        "Validate breaking points and recovery hysteresis via load testing beyond peak capacity"
+      ],
+      "hint": "Think about survivor overload, retry amplification, queued doomed work, and recovery hysteresis.",
+      "explanation": "Recovering from cascading failure requires breaking positive feedback loops: shed load cheaply before crash-looping, cap queue depth, propagate deadlines, bound retries with budgets and jitter, and warm caches gradually.",
+      "sourceUrl": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in Google SRE Book Ch. 22 ('Server Overload', 'Service Unavailability', 'Load Shedding', 'Retries', and 'Deadline propagation')."
+    },
+    {
+      "id": "fund-open-003",
+      "type": "open",
+      "topic": "fundamentals",
+      "subtopic": "fault-isolation",
+      "difficulty": 3,
+      "prompt": "Design a statically stable regional deployment across Availability Zones for a stateless API tier and a primary-standby relational database.",
+      "checklist": [
+        "Separate control-plane operations (instance launches, config changes) from steady-state data-plane serving",
+        "Deploy the stateless API active-active across >= 3 AZs overprovisioned (e.g., ~50% headroom / <= 66% load per AZ) so N-1 AZs carry full peak without scaling up mid-outage",
+        "Place a pre-provisioned warm standby database replica in a separate AZ from the primary with automated failover",
+        "Keep zonal failure domains isolated (phased zonal deployments and avoiding unnecessary cross-AZ data-plane dependencies)",
+        "Replicate durable backups and state across AZs for disaster recovery"
+      ],
+      "hint": "Do not rely on launching new VMs or containers while an AZ is impaired.",
+      "explanation": "Static stability means pre-provisioning enough data-plane capacity across independent Availability Zones—and keeping deployments and critical dependencies zonally isolated—so an entire AZ failure requires zero control-plane launches to survive.",
+      "sourceUrl": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified in AWS Builders' Library 'Static stability using Availability Zones' ('Static stability patterns' and 'Under the hood')."
+    },
+    {
+      "id": "fund-open-004",
+      "type": "open",
+      "topic": "fundamentals",
+      "subtopic": "queueing-and-concurrency",
+      "difficulty": 2,
+      "prompt": "Walk through how you use back-of-the-envelope capacity math and Little's Law to size concurrency, thread pools, and timeouts for a new backend service.",
+      "checklist": [
+        "Convert daily/monthly request volume into average QPS (dividing by 86,400 s/day) and apply a realistic peak-to-average multiplier",
+        "Apply Little's Law (L = lambda * W) to estimate steady-state in-flight concurrency from arrival rate and response time",
+        "Account for bimodal/tail latency showing how a small fraction of slow hanging calls can exhaust worker threads if timeouts are too high",
+        "Set explicit connection and request timeouts grounded in downstream high-percentile latency (e.g., p99.9 plus network margin)",
+        "Separate stateless web processes from background worker pools and size bounded queues so excess spikes fail fast"
+      ],
+      "hint": "Connect QPS, response time, concurrent threads/connections, and timeout bounds.",
+      "explanation": "Capacity sizing pairs QPS peak estimates with Little's Law (L = lambda * W) to determine required concurrent workers/connections, then bounds worst-case resource holding time using percentile-informed timeouts and small queues.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Little%27s_law",
+      "sourceStatus": "verified",
+      "sourceNote": "Verified via Wikipedia 'Little's law' (L = lambda * W), Google SRE Book Ch. 22 ('Bimodal latency'), and AWS 'Timeouts, retries, and backoff with jitter'."
+    }
+  ]
+}

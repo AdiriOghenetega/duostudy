@@ -1,41 +1,45 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md
 
-## Expo has changed — do not trust your training data
+## Stack & Language
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+- **Expo SDK 58**, **TypeScript (`strict: true`)**, **Expo Router**.
+- **No `any`**. Use explicit types, generics, `unknown` with type narrowing, or discriminated unions instead.
+- Before using any Expo, Expo Router, or React Native API, verify it against the **Expo SDK 58 documentation** (`https://docs.expo.dev/versions/v58.0.0/` and `https://docs.expo.dev/llms.txt`). Do not rely on unverified training memory.
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+## Runtime & Dependencies
 
-## Commands
+- **Expo Go compatibility**: The app must run in **Expo Go on both iOS and Android**.
+- **Ask first** before adding any library that requires custom native code, config plugins that alter native binaries, or a custom development build.
+- Always install packages with `npx expo install <package>` so Expo resolves SDK 58-compatible versions.
+- Do not create or hand-edit `ios/` or `android/` directories.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Architecture & Layers
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+Organize application code into strict layers under `src/` (with `src/app/` reserved solely for thin Expo Router route and `_layout.tsx` files):
 
-Run lint and typecheck before declaring any task done.
+- `src/domain` — Pure business/domain logic and types. **No React, no React Native, no Expo imports.**
+- `src/data` — Local persistence, storage adapters, and static/bundled content.
+- `src/features` — Feature screens, view-models, and hooks composed from `domain`, `data`, and `ui`.
+- `src/ui` — Reusable presentational UI components, design tokens, and styling primitives.
 
-## Navigation & Routing
+## Product & Privacy Constraints
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- **Offline-first**: All core study sessions, Leitner scheduling, progress, streaks, and local reminders must work completely offline on-device.
+- **No user backend, no login/authentication, no analytics/telemetry, and no secrets/API keys** in the repository or mobile runtime bundle.
+- **Stateless draft-generation Worker exception**: An optional pasted-text Import screen may call an isolated, stateless Cloudflare Worker (`server/`) via a public `EXPO_PUBLIC_IMPORT_API_URL` endpoint to generate draft questions for local on-device user approval. Any LLM API key (`GEMINI_API_KEY`) must live exclusively in server-side Worker secrets (never in the repository, `app.json`, or `EXPO_PUBLIC_*` variables).
 
-## Building with EAS
+## Testing
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- Test stack: **Jest (`jest-expo`)** and **React Native Testing Library (`@testing-library/react-native`)**.
+- **Domain logic (`src/domain`) is test-driven (TDD)**: write or update unit tests first, then implement pure domain logic to make them pass.
+- Keep test files outside `src/app/` (use `__tests__/` or colocated `*.test.ts(x)` / `*-test.ts(x)` inside `src/domain`, `src/data`, `src/features`, or `src/ui`).
+- **Never delete, skip, or weaken a test just to make the suite pass.**
 
-## Rules
+## Workflow & Quality Gates
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Keep changes **small and focused** on the requested task.
+- **State assumptions** explicitly. **Ask** whenever a requirement is ambiguous or unclear rather than guessing.
+- Before finishing **any** task, run all three checks and **report the real command output/results**:
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm test`

@@ -1,0 +1,2372 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "id": "mcq-001",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "fundamentals",
+   "difficulty": 1,
+   "prompt": "Latency versus throughput: which statement is right?",
+   "options": [
+    "Throughput is always the inverse of latency",
+    "Latency is requests per second; throughput is time per request",
+    "Latency is time per request; throughput is requests per unit of time",
+    "Both measure the time one request takes"
+   ],
+   "answerIndex": 2,
+   "hint": "One is about a single request.",
+   "explanation": "Parallelism can raise throughput without lowering latency, so they are not simple inverses."
+  },
+  {
+   "id": "mcq-002",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "fundamentals",
+   "difficulty": 2,
+   "prompt": "Why track p99 latency instead of only the average?",
+   "options": [
+    "It is always lower than the average",
+    "It measures total throughput",
+    "It ignores slow requests",
+    "It exposes the slow tail that an average hides"
+   ],
+   "answerIndex": 3,
+   "hint": "Think about your unluckiest users.",
+   "explanation": "p99 is the value 99% of requests stay under. Fan-out makes tail latency affect many more users."
+  },
+  {
+   "id": "mcq-003",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "fundamentals",
+   "difficulty": 2,
+   "prompt": "Roughly how much downtime a year does 99.9% availability allow?",
+   "options": [
+    "About 53 minutes",
+    "About 8.8 hours",
+    "About 5 minutes",
+    "About 3.7 days"
+   ],
+   "answerIndex": 1,
+   "hint": "0.1% of 8,760 hours.",
+   "explanation": "0.001 x 8760 = 8.76 hours. 99.99% is about 53 minutes."
+  },
+  {
+   "id": "mcq-004",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "fundamentals",
+   "difficulty": 2,
+   "prompt": "A service gets 86.4 million requests a day. What is the average rate?",
+   "options": [
+    "86,000 per second",
+    "10,000 per second",
+    "1,000 per second",
+    "100 per second"
+   ],
+   "answerIndex": 2,
+   "hint": "A day has 86,400 seconds.",
+   "explanation": "86,400,000 / 86,400 = 1,000. Plan for peaks well above the average."
+  },
+  {
+   "id": "mcq-005",
+   "type": "mcq",
+   "topic": "load-balancing",
+   "subtopic": "load-balancing",
+   "difficulty": 1,
+   "prompt": "What makes horizontal scaling of web servers easiest?",
+   "options": [
+    "Using one larger machine",
+    "Keeping the servers stateless",
+    "Storing sessions in each server's memory",
+    "Writing logs to local disk only"
+   ],
+   "answerIndex": 1,
+   "hint": "Can any server take any request?",
+   "explanation": "If state lives in a shared store, servers can be added or removed freely."
+  },
+  {
+   "id": "mcq-006",
+   "type": "mcq",
+   "topic": "load-balancing",
+   "subtopic": "load-balancing",
+   "difficulty": 2,
+   "prompt": "What can a layer 7 load balancer do that a layer 4 one cannot?",
+   "options": [
+    "Spread traffic across servers",
+    "Run health checks",
+    "Route by URL path or HTTP header",
+    "Forward TCP connections"
+   ],
+   "answerIndex": 2,
+   "hint": "Which layer understands HTTP?",
+   "explanation": "Layer 7 reads application data; layer 4 works with addresses and ports."
+  },
+  {
+   "id": "mcq-007",
+   "type": "mcq",
+   "topic": "load-balancing",
+   "subtopic": "load-balancing",
+   "difficulty": 2,
+   "prompt": "Requests vary greatly in duration. Which algorithm usually fits best?",
+   "options": [
+    "Plain round robin",
+    "Always the first healthy server",
+    "Random with a single server",
+    "Least connections"
+   ],
+   "answerIndex": 3,
+   "hint": "Consider how busy each server is now.",
+   "explanation": "Least connections accounts for long-running work still in progress."
+  },
+  {
+   "id": "mcq-008",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "difficulty": 1,
+   "prompt": "In cache-aside, what happens on a miss?",
+   "options": [
+    "The database pushes to all clients",
+    "The application reads the database, then fills the cache",
+    "The request fails",
+    "The cache writes to the database later"
+   ],
+   "answerIndex": 1,
+   "hint": "Who does the loading?",
+   "explanation": "The application owns the logic. Data can go stale until expiry or invalidation."
+  },
+  {
+   "id": "mcq-009",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "difficulty": 2,
+   "prompt": "What is the main risk of write-back (write-behind) caching?",
+   "options": [
+    "Every write waits for the database",
+    "Reads can never be cached",
+    "Losing writes not yet persisted if the cache fails",
+    "The database is written twice synchronously"
+   ],
+   "answerIndex": 2,
+   "hint": "The database is updated later.",
+   "explanation": "Writes are fast because they are deferred, which creates a durability gap."
+  },
+  {
+   "id": "mcq-010",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "difficulty": 2,
+   "prompt": "What does write-through caching do?",
+   "options": [
+    "Writes only to the database and never the cache",
+    "Deletes the cache on every read",
+    "Confirms first and persists later",
+    "Writes to cache and database before confirming"
+   ],
+   "answerIndex": 3,
+   "hint": "Both stores, synchronously.",
+   "explanation": "Reads of written data stay fresh at the cost of slower writes."
+  },
+  {
+   "id": "mcq-011",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "difficulty": 3,
+   "prompt": "A popular key expires and thousands of requests hit the database at once. Best fix?",
+   "options": [
+    "Retry immediately without limit",
+    "Let one request rebuild it while others wait or get stale data",
+    "Give every key the same expiry time",
+    "Remove the cache"
+   ],
+   "answerIndex": 1,
+   "hint": "This is a cache stampede.",
+   "explanation": "Request coalescing or locks, stale-while-revalidate and jittered expiry all help."
+  },
+  {
+   "id": "mcq-012",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "difficulty": 1,
+   "prompt": "What does an LRU cache evict first?",
+   "options": [
+    "The largest item",
+    "The item used least often ever",
+    "The newest item",
+    "The item unused for the longest time"
+   ],
+   "answerIndex": 3,
+   "hint": "Recency, not frequency.",
+   "explanation": "Least frequently used is LFU."
+  },
+  {
+   "id": "mcq-013",
+   "type": "mcq",
+   "topic": "cdn",
+   "subtopic": "cdn",
+   "difficulty": 1,
+   "prompt": "What does a CDN mainly improve?",
+   "options": [
+    "Schema design",
+    "Transaction isolation",
+    "Latency, by serving content near users",
+    "Database write throughput"
+   ],
+   "answerIndex": 2,
+   "hint": "Geography.",
+   "explanation": "Edge caches also take load off the origin."
+  },
+  {
+   "id": "mcq-014",
+   "type": "mcq",
+   "topic": "cdn",
+   "subtopic": "cdn",
+   "difficulty": 2,
+   "prompt": "How does a pull CDN get content?",
+   "options": [
+    "You upload every file before any request",
+    "It queries the primary database directly",
+    "It fetches from the origin on the first request, then caches",
+    "Clients send files to each other"
+   ],
+   "answerIndex": 2,
+   "hint": "Lazy loading.",
+   "explanation": "Push CDNs need you to upload content; pull CDNs fetch on demand."
+  },
+  {
+   "id": "mcq-015",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "difficulty": 1,
+   "prompt": "What does a database index usually trade?",
+   "options": [
+    "Faster writes for slower reads",
+    "Stronger security for slower reads",
+    "Less storage for weaker durability",
+    "Faster reads for slower writes and more storage"
+   ],
+   "answerIndex": 3,
+   "hint": "Something must be kept up to date.",
+   "explanation": "Every write also updates the relevant indexes."
+  },
+  {
+   "id": "mcq-016",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "difficulty": 2,
+   "prompt": "Which workload suits an LSM-tree engine?",
+   "options": [
+    "Heavy write ingestion",
+    "Rare writes with in-place updates",
+    "Only multi-table joins",
+    "Data that must never be compacted"
+   ],
+   "answerIndex": 0,
+   "hint": "Writes are appended first.",
+   "explanation": "Sequential writes are cheap; reads and compaction pay part of the cost."
+  },
+  {
+   "id": "mcq-017",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "difficulty": 1,
+   "prompt": "What does atomicity in ACID guarantee?",
+   "options": [
+    "All of a transaction happens or none of it",
+    "Replicas are always identical",
+    "Committed data survives crashes",
+    "Transactions never overlap"
+   ],
+   "answerIndex": 0,
+   "hint": "All or nothing.",
+   "explanation": "Surviving crashes is durability; concurrent behaviour is isolation."
+  },
+  {
+   "id": "mcq-018",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "difficulty": 2,
+   "prompt": "When is a key-value store a good fit?",
+   "options": [
+    "Multi-row constraints everywhere",
+    "Simple lookups by key at large scale",
+    "Ad hoc joins across many tables",
+    "Complex reporting on unknown fields"
+   ],
+   "answerIndex": 1,
+   "hint": "Think about the access pattern.",
+   "explanation": "Choose storage from the queries you need to serve."
+  },
+  {
+   "id": "mcq-019",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "difficulty": 2,
+   "prompt": "What is denormalisation for?",
+   "options": [
+    "Encrypting columns",
+    "Cheaper reads by duplicating data",
+    "Making writes simpler",
+    "Removing all duplicated data"
+   ],
+   "answerIndex": 1,
+   "hint": "Avoid a join.",
+   "explanation": "The cost is extra work to keep copies consistent."
+  },
+  {
+   "id": "mcq-020",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "difficulty": 2,
+   "prompt": "A user saves a profile, reloads and sees old data. Likely cause?",
+   "options": [
+    "Too many partitions",
+    "A CDN improving consistency",
+    "The leader using an index",
+    "Reading from a lagging follower"
+   ],
+   "answerIndex": 3,
+   "hint": "Asynchronous replication.",
+   "explanation": "Route a user's reads to the leader after writes, or wait for the replica to catch up."
+  },
+  {
+   "id": "mcq-021",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "difficulty": 3,
+   "prompt": "With N=3 replicas, which quorum ensures read and write sets overlap?",
+   "options": [
+    "W=2 and R=2",
+    "W=2 and R=1",
+    "W=1 and R=1",
+    "W=1 and R=2"
+   ],
+   "answerIndex": 0,
+   "hint": "R + W must exceed N.",
+   "explanation": "2 + 2 > 3. Overlap alone does not guarantee linearisability in every failure case."
+  },
+  {
+   "id": "mcq-022",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "difficulty": 2,
+   "prompt": "What is the main hazard of multi-leader replication?",
+   "options": [
+    "No ability to accept writes",
+    "Conflicting concurrent writes",
+    "Indexes stop working",
+    "Only one region can write"
+   ],
+   "answerIndex": 1,
+   "hint": "Two places accept writes.",
+   "explanation": "You need a conflict resolution rule."
+  },
+  {
+   "id": "mcq-023",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "difficulty": 1,
+   "prompt": "What does sharding do?",
+   "options": [
+    "Caches query results",
+    "Copies all data to every machine",
+    "Compresses one table",
+    "Splits data across machines"
+   ],
+   "answerIndex": 3,
+   "hint": "Each machine holds a subset.",
+   "explanation": "Copying the same data is replication."
+  },
+  {
+   "id": "mcq-024",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "difficulty": 2,
+   "prompt": "What is wrong with sharding time-series writes by timestamp range alone?",
+   "options": [
+    "Data cannot be replicated",
+    "New writes pile onto one shard",
+    "Keys can never be sorted",
+    "Range queries become impossible"
+   ],
+   "answerIndex": 1,
+   "hint": "Where does \"now\" go?",
+   "explanation": "This is a hot partition. Add another key component such as a device ID or bucket."
+  },
+  {
+   "id": "mcq-025",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "difficulty": 2,
+   "prompt": "Why use consistent hashing?",
+   "options": [
+    "It removes the need for replicas",
+    "Few keys move when nodes are added or removed",
+    "It gives strong consistency",
+    "It makes joins free"
+   ],
+   "answerIndex": 1,
+   "hint": "Compare with hash mod N.",
+   "explanation": "Virtual nodes spread load more evenly."
+  },
+  {
+   "id": "mcq-026",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "difficulty": 3,
+   "prompt": "One celebrity's key receives most traffic. What helps most?",
+   "options": [
+    "Using a slower hash",
+    "Adding shards without changing the key",
+    "Lengthening the key name",
+    "Replicating or splitting that hot key"
+   ],
+   "answerIndex": 3,
+   "hint": "One key still maps to one place.",
+   "explanation": "More shards do not split a single key on their own."
+  },
+  {
+   "id": "mcq-027",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consistency",
+   "difficulty": 2,
+   "prompt": "During a network partition, what does CAP force a distributed store to choose between?",
+   "options": [
+    "Consistency and availability",
+    "Latency and cost",
+    "Reads and writes",
+    "Durability and security"
+   ],
+   "answerIndex": 0,
+   "hint": "The partition has already happened.",
+   "explanation": "The choice applies while nodes cannot communicate."
+  },
+  {
+   "id": "mcq-028",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consistency",
+   "difficulty": 2,
+   "prompt": "What does eventual consistency promise?",
+   "options": [
+    "Replicas converge if new writes stop",
+    "Every read is immediately current",
+    "Writes are never lost",
+    "All nodes agree before any write"
+   ],
+   "answerIndex": 0,
+   "hint": "No time bound is implied.",
+   "explanation": "Reads may be stale in the meantime."
+  },
+  {
+   "id": "mcq-029",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consistency",
+   "difficulty": 3,
+   "prompt": "What is a consensus algorithm such as Raft used for?",
+   "options": [
+    "Serving static files",
+    "Compressing network traffic",
+    "Ranking search results",
+    "Agreeing on an ordered log despite some node failures"
+   ],
+   "answerIndex": 3,
+   "hint": "Leader election.",
+   "explanation": "A majority must be available to make progress."
+  },
+  {
+   "id": "mcq-030",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "difficulty": 1,
+   "prompt": "Why put a queue between an upload API and video processing?",
+   "options": [
+    "To make processing synchronous",
+    "To decouple them and absorb bursts",
+    "To remove the need for workers",
+    "To guarantee zero latency"
+   ],
+   "answerIndex": 1,
+   "hint": "The user should not wait.",
+   "explanation": "The API accepts quickly and workers process at their own pace."
+  },
+  {
+   "id": "mcq-031",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "difficulty": 2,
+   "prompt": "A queue delivers at least once. What must consumers be?",
+   "options": [
+    "Faster than producers at every moment",
+    "Single-threaded always",
+    "Stateful in memory",
+    "Idempotent"
+   ],
+   "answerIndex": 3,
+   "hint": "The same message may arrive twice.",
+   "explanation": "Deduplicate by ID or make the operation safe to repeat."
+  },
+  {
+   "id": "mcq-032",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "difficulty": 2,
+   "prompt": "What is a dead-letter queue for?",
+   "options": [
+    "Holding messages that repeatedly fail",
+    "Speeding up consumers",
+    "Storing every successful message",
+    "Replacing the database"
+   ],
+   "answerIndex": 0,
+   "hint": "Poison messages.",
+   "explanation": "It keeps bad messages from blocking or looping while you inspect them."
+  },
+  {
+   "id": "mcq-033",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "difficulty": 2,
+   "prompt": "In a partitioned log such as Kafka, where is order guaranteed?",
+   "options": [
+    "Nowhere",
+    "Across the whole topic",
+    "Within a partition",
+    "Across all topics"
+   ],
+   "answerIndex": 2,
+   "hint": "Choose the partition key well.",
+   "explanation": "Events that must stay ordered should share a key."
+  },
+  {
+   "id": "mcq-034",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "difficulty": 3,
+   "prompt": "What problem does the transactional outbox solve?",
+   "options": [
+    "Slow DNS lookups",
+    "Uneven load balancing",
+    "Updating a database and publishing an event without losing one",
+    "Oversized images"
+   ],
+   "answerIndex": 2,
+   "hint": "The dual-write problem.",
+   "explanation": "The event is stored in the same transaction, then relayed; consumers still handle duplicates."
+  },
+  {
+   "id": "mcq-035",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "api-design",
+   "difficulty": 1,
+   "prompt": "Which HTTP method is idempotent by definition?",
+   "options": [
+    "POST",
+    "CONNECT",
+    "PUT",
+    "PATCH"
+   ],
+   "answerIndex": 2,
+   "hint": "Repeat it: same result.",
+   "explanation": "GET, PUT and DELETE are idempotent; POST and PATCH are not guaranteed to be."
+  },
+  {
+   "id": "mcq-036",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "api-design",
+   "difficulty": 2,
+   "prompt": "A payment request times out and the client retries. How do you avoid charging twice?",
+   "options": [
+    "Retry with a new ID each time",
+    "Use GET for payments",
+    "Send an idempotency key",
+    "Increase the timeout only"
+   ],
+   "answerIndex": 2,
+   "hint": "The server must recognise a repeat.",
+   "explanation": "The server stores the result against the key and returns it again."
+  },
+  {
+   "id": "mcq-037",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "api-design",
+   "difficulty": 2,
+   "prompt": "Why prefer cursor pagination for a busy feed?",
+   "options": [
+    "It stays stable and efficient as items are added",
+    "It needs no ordering",
+    "It allows jumping to any page number easily",
+    "It returns all items at once"
+   ],
+   "answerIndex": 0,
+   "hint": "Think about new posts arriving.",
+   "explanation": "Offsets skip or repeat items and get slower deep in the list."
+  },
+  {
+   "id": "mcq-038",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "api-design",
+   "difficulty": 2,
+   "prompt": "Which fits two-way, real-time chat?",
+   "options": [
+    "A CDN pull cache",
+    "Hourly polling",
+    "A nightly batch job",
+    "WebSockets"
+   ],
+   "answerIndex": 3,
+   "hint": "Both sides send.",
+   "explanation": "Server-sent events only push from server to client."
+  },
+  {
+   "id": "mcq-039",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "rate-limiting",
+   "difficulty": 2,
+   "prompt": "Which algorithm allows short bursts while capping the average rate?",
+   "options": [
+    "Token bucket",
+    "A permanent blocklist",
+    "Round robin",
+    "Consistent hashing"
+   ],
+   "answerIndex": 0,
+   "hint": "Saved-up capacity.",
+   "explanation": "Tokens refill steadily; bucket size sets the burst."
+  },
+  {
+   "id": "mcq-040",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "rate-limiting",
+   "difficulty": 2,
+   "prompt": "What status code tells a client it sent too many requests?",
+   "options": [
+    "429",
+    "404",
+    "502",
+    "401"
+   ],
+   "answerIndex": 0,
+   "hint": "A 4xx code.",
+   "explanation": "Retry-After can say when to try again."
+  },
+  {
+   "id": "mcq-041",
+   "type": "mcq",
+   "topic": "reliability",
+   "subtopic": "reliability",
+   "difficulty": 2,
+   "prompt": "How should clients retry an overloaded service?",
+   "options": [
+    "Exponential backoff with jitter and a limit",
+    "All at the same fixed second",
+    "Immediately and forever",
+    "By doubling parallel requests"
+   ],
+   "answerIndex": 0,
+   "hint": "Avoid synchronised retries.",
+   "explanation": "Unlimited retries turn a slowdown into an outage."
+  },
+  {
+   "id": "mcq-042",
+   "type": "mcq",
+   "topic": "reliability",
+   "subtopic": "reliability",
+   "difficulty": 2,
+   "prompt": "What does a circuit breaker do?",
+   "options": [
+    "Balances disk usage",
+    "Adds database replicas",
+    "Stops calls to a failing dependency for a while",
+    "Encrypts service traffic"
+   ],
+   "answerIndex": 2,
+   "hint": "Fail fast.",
+   "explanation": "It later lets a few trial calls through to test recovery."
+  },
+  {
+   "id": "mcq-043",
+   "type": "mcq",
+   "topic": "reliability",
+   "subtopic": "reliability",
+   "difficulty": 3,
+   "prompt": "Why can two-phase commit hurt availability?",
+   "options": [
+    "It works only on one machine",
+    "It requires eventual consistency",
+    "Participants can block if the coordinator fails",
+    "It never commits anything"
+   ],
+   "answerIndex": 2,
+   "hint": "Locks are held while waiting.",
+   "explanation": "Sagas trade isolation for progress using compensating actions."
+  },
+  {
+   "id": "mcq-044",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage",
+   "difficulty": 1,
+   "prompt": "Where should large user videos live?",
+   "options": [
+    "In the message queue permanently",
+    "In DNS records",
+    "Object storage, with metadata in a database",
+    "Inside each web server's memory"
+   ],
+   "answerIndex": 2,
+   "hint": "Separate blobs from metadata.",
+   "explanation": "Object storage scales cheaply and pairs with a CDN."
+  },
+  {
+   "id": "mcq-045",
+   "type": "mcq",
+   "topic": "search",
+   "subtopic": "search",
+   "difficulty": 2,
+   "prompt": "What structure powers full-text search?",
+   "options": [
+    "Inverted index",
+    "Bloom filter alone",
+    "Token bucket",
+    "Linked list of documents"
+   ],
+   "answerIndex": 0,
+   "hint": "Word to documents.",
+   "explanation": "It maps each term to the documents containing it."
+  },
+  {
+   "id": "mcq-046",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "probabilistic",
+   "difficulty": 3,
+   "prompt": "What can a Bloom filter get wrong?",
+   "options": [
+    "Both equally",
+    "False negatives",
+    "Neither",
+    "False positives"
+   ],
+   "answerIndex": 3,
+   "hint": "\"Possibly present\" versus \"definitely absent\".",
+   "explanation": "A standard Bloom filter never misses an item that was added."
+  },
+  {
+   "id": "mcq-047",
+   "type": "mcq",
+   "topic": "observability",
+   "subtopic": "observability",
+   "difficulty": 2,
+   "prompt": "Which signal best follows one request across several services?",
+   "options": [
+    "A distributed trace",
+    "A CPU average",
+    "A daily report",
+    "A single log file on one host"
+   ],
+   "answerIndex": 0,
+   "hint": "Spans.",
+   "explanation": "A shared trace ID links the work in each service."
+  },
+  {
+   "id": "mcq-048",
+   "type": "mcq",
+   "topic": "security",
+   "subtopic": "security",
+   "difficulty": 2,
+   "prompt": "How should passwords be stored?",
+   "options": [
+    "As unsalted MD5",
+    "Salted with a slow password-hashing function",
+    "Encrypted with a key in the app",
+    "In plain text"
+   ],
+   "answerIndex": 1,
+   "hint": "Make guessing expensive.",
+   "explanation": "Use Argon2id, scrypt or bcrypt."
+  },
+  {
+   "id": "open-001",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-url-shortener",
+   "difficulty": 2,
+   "prompt": "Design a URL shortener.",
+   "checklist": [
+    "Clarify custom links, expiry and analytics",
+    "Estimate reads and writes",
+    "Unique short code generation and collisions",
+    "Key-value lookup plus cache",
+    "301 versus 302 and its effect on analytics"
+   ],
+   "hint": "Reads far outnumber writes.",
+   "explanation": "A strong answer covers: Clarify custom links, expiry and analytics; Estimate reads and writes; Unique short code generation and collisions; Key-value lookup plus cache; 301 versus 302 and its effect on analytics. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-002",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-short-video",
+   "difficulty": 3,
+   "prompt": "Design TikTok-style video posting and playback.",
+   "checklist": [
+    "Resumable direct upload to object storage",
+    "Queue and transcoding workers",
+    "Metadata database",
+    "CDN delivery with adaptive bitrate",
+    "Processing status, retries and moderation"
+   ],
+   "hint": "Split the upload path from the watch path.",
+   "explanation": "A strong answer covers: Resumable direct upload to object storage; Queue and transcoding workers; Metadata database; CDN delivery with adaptive bitrate; Processing status, retries and moderation. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-003",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-news-feed",
+   "difficulty": 3,
+   "prompt": "Design a social news feed.",
+   "checklist": [
+    "Fan-out on write versus on read",
+    "Hybrid for very popular accounts",
+    "Feed cache and cursor pagination",
+    "Ranking stage",
+    "Handling deletes and privacy"
+   ],
+   "hint": "When do you build the feed?",
+   "explanation": "A strong answer covers: Fan-out on write versus on read; Hybrid for very popular accounts; Feed cache and cursor pagination; Ranking stage; Handling deletes and privacy. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-004",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-chat",
+   "difficulty": 3,
+   "prompt": "Design a one-to-one and group chat app.",
+   "checklist": [
+    "WebSocket gateways and connection registry",
+    "Durable message store keyed by conversation",
+    "Ordering within a conversation and deduplication",
+    "Delivery and read receipts",
+    "Push notifications when offline"
+   ],
+   "hint": "Think about offline recipients.",
+   "explanation": "A strong answer covers: WebSocket gateways and connection registry; Durable message store keyed by conversation; Ordering within a conversation and deduplication; Delivery and read receipts; Push notifications when offline. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-005",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-ride-hailing",
+   "difficulty": 3,
+   "prompt": "Design rider and driver matching.",
+   "checklist": [
+    "Geospatial index such as geohash or cells",
+    "High-rate location updates held in memory",
+    "Matching flow",
+    "Prevent double assignment",
+    "Partition by region"
+   ],
+   "hint": "Locations change constantly.",
+   "explanation": "A strong answer covers: Geospatial index such as geohash or cells; High-rate location updates held in memory; Matching flow; Prevent double assignment; Partition by region. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-006",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-rate-limiter",
+   "difficulty": 2,
+   "prompt": "Design a distributed API rate limiter.",
+   "checklist": [
+    "Identify the limited key",
+    "Choose and justify an algorithm",
+    "Atomic updates in a shared store",
+    "Behaviour if the store fails",
+    "429 and Retry-After"
+   ],
+   "hint": "Where is the counter?",
+   "explanation": "A strong answer covers: Identify the limited key; Choose and justify an algorithm; Atomic updates in a shared store; Behaviour if the store fails; 429 and Retry-After. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-007",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-notifications",
+   "difficulty": 2,
+   "prompt": "Design a notification service for push, email and SMS.",
+   "checklist": [
+    "API and templates",
+    "Queues per channel",
+    "Retries, dead-letter queue and idempotency",
+    "User preferences and quiet hours",
+    "Provider rate limits and status tracking"
+   ],
+   "hint": "Providers fail.",
+   "explanation": "A strong answer covers: API and templates; Queues per channel; Retries, dead-letter queue and idempotency; User preferences and quiet hours; Provider rate limits and status tracking. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-008",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-file-sync",
+   "difficulty": 3,
+   "prompt": "Design a file sync service like Dropbox.",
+   "checklist": [
+    "Chunking and content hashes",
+    "Metadata separate from blocks",
+    "Resumable uploads",
+    "Change notification to devices",
+    "Conflict and version handling"
+   ],
+   "hint": "Do not resend the whole file.",
+   "explanation": "A strong answer covers: Chunking and content hashes; Metadata separate from blocks; Resumable uploads; Change notification to devices; Conflict and version handling. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-009",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-video-streaming",
+   "difficulty": 3,
+   "prompt": "Design a YouTube-style streaming service.",
+   "checklist": [
+    "Upload and transcoding pipeline",
+    "Segmented multiple bitrates",
+    "CDN strategy",
+    "Metadata and search",
+    "View counting at scale"
+   ],
+   "hint": "Most traffic is reads.",
+   "explanation": "A strong answer covers: Upload and transcoding pipeline; Segmented multiple bitrates; CDN strategy; Metadata and search; View counting at scale. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-010",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-web-crawler",
+   "difficulty": 3,
+   "prompt": "Design a web crawler.",
+   "checklist": [
+    "URL frontier with priorities",
+    "Per-host rate limits and robots.txt",
+    "Deduplicate URLs and content",
+    "Distribute work by host",
+    "Traps, retries and recrawling"
+   ],
+   "hint": "Be polite to sites.",
+   "explanation": "A strong answer covers: URL frontier with priorities; Per-host rate limits and robots.txt; Deduplicate URLs and content; Distribute work by host; Traps, retries and recrawling. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-011",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-typeahead",
+   "difficulty": 2,
+   "prompt": "Design search autocomplete.",
+   "checklist": [
+    "Latency target",
+    "Prefix index or trie with top results",
+    "Offline aggregation of queries",
+    "Caching and debouncing",
+    "Freshness and filtering"
+   ],
+   "hint": "Every keystroke counts.",
+   "explanation": "A strong answer covers: Latency target; Prefix index or trie with top results; Offline aggregation of queries; Caching and debouncing; Freshness and filtering. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-012",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-ticketing",
+   "difficulty": 3,
+   "prompt": "Design concert ticket booking.",
+   "checklist": [
+    "Strong consistency for seat allocation",
+    "Temporary hold with expiry",
+    "Idempotent payment",
+    "Waiting room for spikes",
+    "Read cache for browsing"
+   ],
+   "hint": "Two buyers, one seat.",
+   "explanation": "A strong answer covers: Strong consistency for seat allocation; Temporary hold with expiry; Idempotent payment; Waiting room for spikes; Read cache for browsing. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-013",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-payments",
+   "difficulty": 3,
+   "prompt": "Design a payment processing service.",
+   "checklist": [
+    "Idempotency keys",
+    "Explicit payment state machine",
+    "Append-only ledger",
+    "Webhooks and reconciliation",
+    "Security and audit"
+   ],
+   "hint": "Assume any call can time out.",
+   "explanation": "A strong answer covers: Idempotency keys; Explicit payment state machine; Append-only ledger; Webhooks and reconciliation; Security and audit. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-014",
+   "type": "open",
+   "topic": "case-studies",
+   "subtopic": "design-leaderboard",
+   "difficulty": 2,
+   "prompt": "Design a real-time game leaderboard.",
+   "checklist": [
+    "Sorted set or equivalent",
+    "Top N and my-rank queries",
+    "Tie-breaking",
+    "Sharding and merging",
+    "Durable source of truth and anti-cheat"
+   ],
+   "hint": "You need rank as well as score.",
+   "explanation": "A strong answer covers: Sorted set or equivalent; Top N and my-rank queries; Tie-breaking; Sharding and merging; Durable source of truth and anti-cheat. State your assumptions and trade-offs."
+  },
+  {
+   "id": "open-015",
+   "type": "open",
+   "topic": "mobile-system-design",
+   "subtopic": "design-offline-sync",
+   "difficulty": 3,
+   "prompt": "Design offline-first sync for a mobile app.",
+   "checklist": [
+    "Local database as UI source",
+    "Durable outbox with operation IDs",
+    "Delta pull with a cursor",
+    "Conflict resolution rule",
+    "Retry, deletes and schema migration"
+   ],
+   "hint": "The server may have moved on.",
+   "explanation": "A strong answer covers: Local database as UI source; Durable outbox with operation IDs; Delta pull with a cursor; Conflict resolution rule; Retry, deletes and schema migration. State your assumptions and trade-offs."
+  },
+  {
+   "id": "mcq-049",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "fundamentals",
+   "module": 1,
+   "difficulty": 1,
+   "prompt": "Which of these is a non-functional requirement?",
+   "options": [
+    "p99 response time under 200 ms",
+    "Users can upload a photo",
+    "Users can follow each other",
+    "Admins can delete a post"
+   ],
+   "answerIndex": 0,
+   "hint": "How well, not what.",
+   "explanation": "Latency, availability, durability and consistency targets describe quality; the others are features."
+  },
+  {
+   "id": "mcq-050",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 2,
+   "difficulty": 1,
+   "prompt": "Without a useful index, how does a database find one row by a column?",
+   "options": [
+    "It asks the load balancer",
+    "It scans the rows",
+    "It binary-searches unsorted data",
+    "It reads only the first page"
+   ],
+   "answerIndex": 1,
+   "hint": "Nothing points to the row.",
+   "explanation": "A full scan is O(n). An index trades write cost and space for faster reads."
+  },
+  {
+   "id": "mcq-051",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 3,
+   "difficulty": 2,
+   "prompt": "Why is a hash index poor for range queries?",
+   "options": [
+    "Hashing destroys key order",
+    "Collisions make ranges illegal",
+    "It only supports integers",
+    "Hashes cannot be stored on disk"
+   ],
+   "answerIndex": 0,
+   "hint": "Are neighbouring keys neighbours?",
+   "explanation": "Adjacent keys land in unrelated slots. Lookups by exact key are O(1) on average."
+  },
+  {
+   "id": "mcq-052",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 3,
+   "difficulty": 3,
+   "prompt": "In a Bitcask-style store, what rebuilds the in-memory hash map after a crash?",
+   "options": [
+    "The B-tree root page",
+    "The clients resending every write",
+    "The append-only data files or their hint files",
+    "A CDN edge cache"
+   ],
+   "answerIndex": 2,
+   "hint": "The data file is the log.",
+   "explanation": "Records are appended to disk, so the key-to-offset map can be reconstructed from them."
+  },
+  {
+   "id": "mcq-053",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 4,
+   "difficulty": 2,
+   "prompt": "What distinguishes a B+ tree from a plain B-tree?",
+   "options": [
+    "It keeps every value only in the root",
+    "It cannot do range scans",
+    "Values sit in the leaves, which are linked",
+    "It is always a binary tree"
+   ],
+   "answerIndex": 2,
+   "hint": "Think about scanning a range.",
+   "explanation": "Internal nodes guide the search; linked leaves make ranges efficient. Pages are typically 4-16 KB."
+  },
+  {
+   "id": "mcq-054",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage-engines",
+   "module": 5,
+   "difficulty": 2,
+   "prompt": "In an LSM engine, what is the memtable?",
+   "options": [
+    "The list of replicas",
+    "The whole LSM tree",
+    "An immutable file on disk",
+    "The in-memory sorted structure receiving writes"
+   ],
+   "answerIndex": 3,
+   "hint": "It lives in RAM.",
+   "explanation": "It is flushed to immutable SSTables; a write-ahead log protects it from crashes."
+  },
+  {
+   "id": "mcq-055",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage-engines",
+   "module": 5,
+   "difficulty": 3,
+   "prompt": "What does compaction do in an LSM engine?",
+   "options": [
+    "Splits B-tree pages",
+    "Merges SSTables and discards obsolete entries",
+    "Encrypts the log",
+    "Moves reads to a follower"
+   ],
+   "answerIndex": 1,
+   "hint": "Old versions pile up.",
+   "explanation": "It reclaims space and limits how many files a read checks, at the cost of extra writes."
+  },
+  {
+   "id": "mcq-056",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 6,
+   "difficulty": 2,
+   "prompt": "What makes an index \"covering\" for a query?",
+   "options": [
+    "It indexes every table in the database",
+    "It uses a hash of the primary key",
+    "It is stored on every replica",
+    "It holds every column the query needs"
+   ],
+   "answerIndex": 3,
+   "hint": "No trip to the table.",
+   "explanation": "The engine can answer from the index alone."
+  },
+  {
+   "id": "mcq-057",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "indexes",
+   "module": 6,
+   "difficulty": 3,
+   "prompt": "With a composite index on (last_name, created_at), which query uses it best?",
+   "options": [
+    "Filter only by created_at",
+    "Sort only by email",
+    "Filter only by first_name",
+    "Filter by last_name, then range on created_at"
+   ],
+   "answerIndex": 3,
+   "hint": "Leftmost prefix.",
+   "explanation": "Entries are sorted by last_name first, then created_at within it."
+  },
+  {
+   "id": "mcq-058",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 7,
+   "difficulty": 2,
+   "prompt": "What does the C in ACID refer to?",
+   "options": [
+    "Transactions running concurrently",
+    "Application invariants staying true",
+    "Data surviving a crash",
+    "Replicas always matching"
+   ],
+   "answerIndex": 1,
+   "hint": "Think of business rules.",
+   "explanation": "Crash safety comes from atomicity and durability; the application defines the invariants."
+  },
+  {
+   "id": "mcq-059",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 8,
+   "difficulty": 2,
+   "prompt": "What does Read Committed prevent?",
+   "options": [
+    "Dirty reads and dirty writes",
+    "All read skew",
+    "Write skew",
+    "Phantoms"
+   ],
+   "answerIndex": 0,
+   "hint": "Uncommitted data.",
+   "explanation": "You only see and overwrite committed data."
+  },
+  {
+   "id": "mcq-060",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 9,
+   "difficulty": 2,
+   "prompt": "How does snapshot isolation usually give a consistent view?",
+   "options": [
+    "It rejects all concurrent writes",
+    "It keeps multiple row versions (MVCC)",
+    "It copies the database per query",
+    "It locks the whole database"
+   ],
+   "answerIndex": 1,
+   "hint": "Readers do not block writers.",
+   "explanation": "Each transaction sees versions committed as of its snapshot."
+  },
+  {
+   "id": "mcq-061",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 10,
+   "difficulty": 3,
+   "prompt": "Two on-call doctors each see the other is on duty and both sign off. What is this?",
+   "options": [
+    "Replication lag",
+    "Write skew",
+    "Dirty read",
+    "Dirty write"
+   ],
+   "answerIndex": 1,
+   "hint": "They update different rows.",
+   "explanation": "Each decision relies on data the other changes. Serializable isolation or locking the rows read prevents it."
+  },
+  {
+   "id": "mcq-062",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 11,
+   "difficulty": 2,
+   "prompt": "When does actual serial execution work well?",
+   "options": [
+    "Unlimited cross-partition writes",
+    "Large analytical scans in every transaction",
+    "Long interactive user sessions",
+    "Short transactions on data that fits in memory"
+   ],
+   "answerIndex": 3,
+   "hint": "One at a time must be fast.",
+   "explanation": "VoltDB and Redis run work serially, so a slow transaction stalls the rest."
+  },
+  {
+   "id": "mcq-063",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 12,
+   "difficulty": 2,
+   "prompt": "Under two-phase locking, when are locks released in the strict form?",
+   "options": [
+    "Right after each read",
+    "At commit or abort",
+    "Before the first write",
+    "When the query is parsed"
+   ],
+   "answerIndex": 1,
+   "hint": "Held to the end.",
+   "explanation": "This gives serializability but causes waiting and possible deadlocks."
+  },
+  {
+   "id": "mcq-064",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 13,
+   "difficulty": 3,
+   "prompt": "How does Serializable Snapshot Isolation handle a dangerous conflict?",
+   "options": [
+    "It downgrades to dirty reads",
+    "It aborts a transaction, which can be retried",
+    "It blocks every reader up front",
+    "It silently merges both results"
+   ],
+   "answerIndex": 1,
+   "hint": "Optimistic.",
+   "explanation": "It tracks read-write dependencies with non-blocking markers and aborts when serializability is at risk."
+  },
+  {
+   "id": "mcq-065",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage-formats",
+   "module": 14,
+   "difficulty": 1,
+   "prompt": "Why is columnar storage good for analytics?",
+   "options": [
+    "It makes single-row updates cheapest",
+    "It keeps each full row together",
+    "Queries read only the columns they need",
+    "It removes the need for compression"
+   ],
+   "answerIndex": 2,
+   "hint": "SELECT two columns of fifty.",
+   "explanation": "Similar values also compress well. Parquet stores min/max statistics that let engines skip chunks."
+  },
+  {
+   "id": "mcq-066",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "serialization",
+   "module": 15,
+   "difficulty": 2,
+   "prompt": "What makes a Protobuf schema change safe?",
+   "options": [
+    "Make every new field required",
+    "Change types freely",
+    "Renumber fields after each release",
+    "Never reuse a field's tag number"
+   ],
+   "answerIndex": 3,
+   "hint": "Old data identifies fields by number.",
+   "explanation": "New fields should be optional or have defaults."
+  },
+  {
+   "id": "mcq-067",
+   "type": "mcq",
+   "topic": "api-design",
+   "subtopic": "serialization",
+   "module": 15,
+   "difficulty": 3,
+   "prompt": "What does backward compatibility mean?",
+   "options": [
+    "Only JSON can be used",
+    "New code can read old data",
+    "Old code can read new data",
+    "Data can never change"
+   ],
+   "answerIndex": 1,
+   "hint": "Look back at old data.",
+   "explanation": "Forward compatibility is the reverse: old code reading new data."
+  },
+  {
+   "id": "mcq-068",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 16,
+   "difficulty": 1,
+   "prompt": "What is the main risk of asynchronous replication on leader failure?",
+   "options": [
+    "Writes always become slower",
+    "The data becomes encrypted",
+    "Followers cannot serve reads",
+    "Recent acknowledged writes can be lost"
+   ],
+   "answerIndex": 3,
+   "hint": "The follower may be behind.",
+   "explanation": "Semi-synchronous replication is a common compromise."
+  },
+  {
+   "id": "mcq-069",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 17,
+   "difficulty": 3,
+   "prompt": "What is a reliable way to guarantee read-your-writes on a follower?",
+   "options": [
+    "Add more asynchronous followers",
+    "Read any follower immediately",
+    "Require it to reach the write's log position",
+    "Trust each server's wall clock"
+   ],
+   "answerIndex": 2,
+   "hint": "LSN or GTID.",
+   "explanation": "Wait for that position or fall back to the leader."
+  },
+  {
+   "id": "mcq-070",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 18,
+   "difficulty": 3,
+   "prompt": "What protects against an old leader that wakes up still thinking it leads?",
+   "options": [
+    "Fencing tokens that storage checks",
+    "Round-robin load balancing",
+    "A longer DNS name",
+    "A larger cache"
+   ],
+   "answerIndex": 0,
+   "hint": "Split brain.",
+   "explanation": "The resource rejects requests carrying an older token."
+  },
+  {
+   "id": "mcq-071",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 19,
+   "difficulty": 2,
+   "prompt": "When is multi-leader replication justified?",
+   "options": [
+    "A single small server is enough",
+    "You need the simplest consistency",
+    "Multi-region or offline writes are needed",
+    "Writes never happen"
+   ],
+   "answerIndex": 2,
+   "hint": "More than one place takes writes.",
+   "explanation": "Otherwise single-leader avoids write conflicts."
+  },
+  {
+   "id": "mcq-072",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "conflicts",
+   "module": 20,
+   "difficulty": 3,
+   "prompt": "Version vectors {A:2,B:1} and {A:1,B:2} mean the writes are what?",
+   "options": [
+    "Identical",
+    "Concurrent",
+    "The first supersedes the second",
+    "The second supersedes the first"
+   ],
+   "answerIndex": 1,
+   "hint": "Is either at least as large everywhere?",
+   "explanation": "Neither dominates, so keep both or merge them."
+  },
+  {
+   "id": "mcq-073",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "conflicts",
+   "module": 21,
+   "difficulty": 3,
+   "prompt": "What must a state-based CRDT merge be?",
+   "options": [
+    "Dependent on wall clocks",
+    "Commutative, associative and idempotent",
+    "Ordered, locked and synchronous",
+    "Random, lossy and one-way"
+   ],
+   "answerIndex": 1,
+   "hint": "Order and repeats must not matter.",
+   "explanation": "These properties let replicas converge."
+  },
+  {
+   "id": "mcq-074",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 22,
+   "difficulty": 3,
+   "prompt": "What are Merkle trees used for in anti-entropy?",
+   "options": [
+    "Electing a leader",
+    "Encrypting client traffic",
+    "Finding which data ranges differ cheaply",
+    "Choosing an eviction victim"
+   ],
+   "answerIndex": 2,
+   "hint": "Compare hashes from the top.",
+   "explanation": "Only mismatching subtrees need to be followed and transferred. Read repair fixes stale copies found during reads."
+  },
+  {
+   "id": "mcq-075",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 23,
+   "difficulty": 3,
+   "prompt": "What does a sloppy quorum with hinted handoff favour?",
+   "options": [
+    "Faster joins",
+    "Write availability during node failures",
+    "Fewer copies forever",
+    "Guaranteed linearizability"
+   ],
+   "answerIndex": 1,
+   "hint": "A stand-in node holds the write.",
+   "explanation": "It is later handed to the proper replica; reads may miss it meanwhile."
+  },
+  {
+   "id": "mcq-076",
+   "type": "mcq",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 24,
+   "difficulty": 2,
+   "prompt": "Which system family is typically leaderless?",
+   "options": [
+    "MySQL source-replica",
+    "PostgreSQL streaming replication",
+    "DynamoDB internally",
+    "Cassandra and Riak"
+   ],
+   "answerIndex": 3,
+   "hint": "Dynamo-style.",
+   "explanation": "Amazon DynamoDB uses a leader per partition despite the name."
+  },
+  {
+   "id": "mcq-077",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "module": 25,
+   "difficulty": 2,
+   "prompt": "What is the cost of a local (document-partitioned) secondary index?",
+   "options": [
+    "Every write updates all partitions",
+    "It cannot be updated",
+    "Index reads may fan out to all partitions",
+    "It removes the primary key"
+   ],
+   "answerIndex": 2,
+   "hint": "Each shard indexes only itself.",
+   "explanation": "A global index makes reads targeted but writes more involved."
+  },
+  {
+   "id": "mcq-078",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "distributed-transactions",
+   "module": 26,
+   "difficulty": 3,
+   "prompt": "In 2PC, a participant voted yes and the coordinator vanishes. What can it do safely?",
+   "options": [
+    "Commit on its own",
+    "Wait, because it is in doubt",
+    "Abort on its own",
+    "Delete the transaction"
+   ],
+   "answerIndex": 1,
+   "hint": "It gave up the right to decide.",
+   "explanation": "This is why 2PC is blocking. Sagas with compensating actions are an alternative."
+  },
+  {
+   "id": "mcq-079",
+   "type": "mcq",
+   "topic": "partitioning",
+   "subtopic": "partitioning",
+   "module": 27,
+   "difficulty": 2,
+   "prompt": "What do virtual nodes add to consistent hashing?",
+   "options": [
+    "More even load and rebalancing",
+    "Automatic encryption",
+    "Cross-shard joins",
+    "Strong consistency"
+   ],
+   "answerIndex": 0,
+   "hint": "Many points per server.",
+   "explanation": "They spread each server's ranges around the ring."
+  },
+  {
+   "id": "mcq-080",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consensus",
+   "module": 28,
+   "difficulty": 3,
+   "prompt": "Linearizability and serializability: which is right?",
+   "options": [
+    "Serializability requires wall clocks",
+    "Both only concern disk durability",
+    "They are two names for one property",
+    "One is about recency per object, the other about transaction order"
+   ],
+   "answerIndex": 3,
+   "hint": "Single object versus transactions.",
+   "explanation": "A system can provide both, which is called strict serializability."
+  },
+  {
+   "id": "mcq-081",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consensus",
+   "module": 29,
+   "difficulty": 3,
+   "prompt": "What does a Raft voter compare to decide whether a candidate's log is up to date?",
+   "options": [
+    "Server ID, then uptime",
+    "Wall-clock time",
+    "Last log term, then log length",
+    "Log length only"
+   ],
+   "answerIndex": 2,
+   "hint": "Term first.",
+   "explanation": "A voter also grants at most one vote per term."
+  },
+  {
+   "id": "mcq-082",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consensus",
+   "module": 30,
+   "difficulty": 3,
+   "prompt": "When is a Raft entry from the current term committed?",
+   "options": [
+    "Once the leader writes it locally",
+    "When the client retries",
+    "Once stored on a majority",
+    "Only once every node has it"
+   ],
+   "answerIndex": 2,
+   "hint": "Majority, not all.",
+   "explanation": "A minority failure does not block progress."
+  },
+  {
+   "id": "mcq-083",
+   "type": "mcq",
+   "topic": "consistency-and-consensus",
+   "subtopic": "coordination",
+   "module": 31,
+   "difficulty": 2,
+   "prompt": "What happens to a ZooKeeper ephemeral node when its session ends?",
+   "options": [
+    "It is copied to clients",
+    "It is deleted",
+    "It elects itself",
+    "It becomes permanent"
+   ],
+   "answerIndex": 1,
+   "hint": "Used for liveness.",
+   "explanation": "Watches notify others, which supports membership and leader election."
+  },
+  {
+   "id": "mcq-084",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "module": 32,
+   "difficulty": 1,
+   "prompt": "What is the best first question when choosing SQL or NoSQL?",
+   "options": [
+    "Which logo is most popular?",
+    "How many indexes can exist?",
+    "Which language is the server written in?",
+    "What data model and access patterns are needed?"
+   ],
+   "answerIndex": 3,
+   "hint": "Start from queries.",
+   "explanation": "Relationships, transactions and scale needs drive the choice."
+  },
+  {
+   "id": "mcq-085",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "module": 33,
+   "difficulty": 2,
+   "prompt": "What are the default isolation levels?",
+   "options": [
+    "PostgreSQL Serializable, MySQL Read Uncommitted",
+    "PostgreSQL Read Committed, MySQL InnoDB Repeatable Read",
+    "Both default to Serializable",
+    "Neither supports isolation"
+   ],
+   "answerIndex": 1,
+   "hint": "They differ.",
+   "explanation": "Serializable must be chosen, and the two implement it differently."
+  },
+  {
+   "id": "mcq-086",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "module": 34,
+   "difficulty": 3,
+   "prompt": "How does VoltDB avoid locking within a partition?",
+   "options": [
+    "It runs transactions serially on one thread",
+    "It uses a CDN",
+    "It disables transactions",
+    "It stores everything on tape"
+   ],
+   "answerIndex": 0,
+   "hint": "NewSQL.",
+   "explanation": "Data is in memory and partitioned, so each thread owns its share."
+  },
+  {
+   "id": "mcq-087",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "module": 35,
+   "difficulty": 3,
+   "prompt": "What does Spanner's TrueTime provide?",
+   "options": [
+    "Perfectly exact clocks",
+    "A replacement for Paxos",
+    "Lock-free read-write transactions",
+    "Bounded clock uncertainty"
+   ],
+   "answerIndex": 3,
+   "hint": "It returns an interval.",
+   "explanation": "Commit wait uses the bound for external consistency; read-write transactions still lock."
+  },
+  {
+   "id": "mcq-088",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "databases",
+   "module": 36,
+   "difficulty": 2,
+   "prompt": "In Cassandra, what decides which nodes hold a row?",
+   "options": [
+    "The client's IP address",
+    "The partition key",
+    "The newest column",
+    "The clustering column"
+   ],
+   "answerIndex": 1,
+   "hint": "It is hashed.",
+   "explanation": "Clustering columns order rows within a partition."
+  },
+  {
+   "id": "mcq-089",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "big-data",
+   "module": 37,
+   "difficulty": 2,
+   "prompt": "Why are many tiny files bad for HDFS?",
+   "options": [
+    "They disable ZooKeeper",
+    "Blocks cannot be replicated",
+    "DataNodes cannot read text",
+    "NameNode memory fills with metadata"
+   ],
+   "answerIndex": 3,
+   "hint": "Who tracks every file?",
+   "explanation": "HDFS favours large sequential files."
+  },
+  {
+   "id": "mcq-090",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "big-data",
+   "module": 38,
+   "difficulty": 2,
+   "prompt": "What is HBase's data model?",
+   "options": [
+    "A wide-column store on HDFS",
+    "A graph of nodes and edges",
+    "A relational engine with joins",
+    "A purely in-memory cache"
+   ],
+   "answerIndex": 0,
+   "hint": "Column families.",
+   "explanation": "Rows are sorted by row key and served by RegionServers using LSM-style storage."
+  },
+  {
+   "id": "mcq-091",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "batch",
+   "module": 39,
+   "difficulty": 1,
+   "prompt": "What happens between map and reduce?",
+   "options": [
+    "Shuffle and sort by key",
+    "A two-phase commit per row",
+    "Leader election per record",
+    "A browser cache purge"
+   ],
+   "answerIndex": 0,
+   "hint": "Same key, same reducer.",
+   "explanation": "The shuffle moves data across the network and is often the expensive step."
+  },
+  {
+   "id": "mcq-092",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "batch",
+   "module": 40,
+   "difficulty": 2,
+   "prompt": "When is a broadcast join a good choice?",
+   "options": [
+    "Neither side has a key",
+    "One side is small enough to fit in memory",
+    "Data must stay unsorted on one disk",
+    "Both sides are enormous"
+   ],
+   "answerIndex": 1,
+   "hint": "Copy the small table.",
+   "explanation": "It avoids shuffling the large side."
+  },
+  {
+   "id": "mcq-093",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "batch",
+   "module": 41,
+   "difficulty": 2,
+   "prompt": "How does Spark recover a lost partition?",
+   "options": [
+    "Restore the whole cluster",
+    "Recompute it from its lineage",
+    "Ignore the missing data",
+    "Ask every user to resend"
+   ],
+   "answerIndex": 1,
+   "hint": "It remembers the steps.",
+   "explanation": "Checkpointing shortens very long lineage."
+  },
+  {
+   "id": "mcq-094",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "streaming",
+   "module": 42,
+   "difficulty": 2,
+   "prompt": "How is an exactly-once effect usually achieved?",
+   "options": [
+    "Trusting the network",
+    "At-least-once delivery plus idempotent processing",
+    "Never retrying anything",
+    "At-most-once delivery alone"
+   ],
+   "answerIndex": 1,
+   "hint": "Repeats must be harmless.",
+   "explanation": "External side effects need idempotence or transactional sinks."
+  },
+  {
+   "id": "mcq-095",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "messaging",
+   "module": 43,
+   "difficulty": 2,
+   "prompt": "What can a log-based broker do that a classic delete-on-ack queue cannot?",
+   "options": [
+    "Run multiple consumers",
+    "Replay messages from an earlier offset",
+    "Buffer a burst",
+    "Deliver a message"
+   ],
+   "answerIndex": 1,
+   "hint": "Messages are retained.",
+   "explanation": "Kafka retains records; consumers track offsets."
+  },
+  {
+   "id": "mcq-096",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "streaming",
+   "module": 44,
+   "difficulty": 3,
+   "prompt": "For a stream-table join, how is the table kept current?",
+   "options": [
+    "Reload it once a year",
+    "Consume its change data capture stream",
+    "Scan the database for every event",
+    "Use a CDN purge"
+   ],
+   "answerIndex": 1,
+   "hint": "CDC.",
+   "explanation": "A local copy avoids a remote lookup per event."
+  },
+  {
+   "id": "mcq-097",
+   "type": "mcq",
+   "topic": "messaging",
+   "subtopic": "streaming",
+   "module": 45,
+   "difficulty": 3,
+   "prompt": "What do Flink checkpoint barriers do?",
+   "options": [
+    "Block all input permanently",
+    "Encrypt operator state",
+    "Mark consistent snapshot points in the streams",
+    "Choose Kafka partitions"
+   ],
+   "answerIndex": 2,
+   "hint": "They flow with the data.",
+   "explanation": "After failure, state and source offsets are restored together."
+  },
+  {
+   "id": "mcq-098",
+   "type": "mcq",
+   "topic": "search",
+   "subtopic": "search",
+   "module": 46,
+   "difficulty": 2,
+   "prompt": "What does stemming do?",
+   "options": [
+    "Ranks by publish date",
+    "Splits an index across servers",
+    "Removes duplicate documents",
+    "Reduces words to a common root form"
+   ],
+   "answerIndex": 3,
+   "hint": "running, runs.",
+   "explanation": "It lets different forms of a word match."
+  },
+  {
+   "id": "mcq-099",
+   "type": "mcq",
+   "topic": "search",
+   "subtopic": "search",
+   "module": 47,
+   "difficulty": 2,
+   "prompt": "How is Elasticsearch usually fed from a primary database?",
+   "options": [
+    "Change data capture or an indexing pipeline",
+    "Through DNS records",
+    "Clients edit index files directly",
+    "It becomes the only source of truth"
+   ],
+   "answerIndex": 0,
+   "hint": "Keep a source of truth.",
+   "explanation": "The index can be rebuilt and may lag slightly."
+  },
+  {
+   "id": "mcq-100",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "specialised-db",
+   "module": 48,
+   "difficulty": 2,
+   "prompt": "Why partition time-series data by time?",
+   "options": [
+    "Recent writes stay compact and old chunks drop cheaply",
+    "It makes updates to old rows free",
+    "It guarantees no hot partition",
+    "It removes the need for indexes"
+   ],
+   "answerIndex": 0,
+   "hint": "Retention.",
+   "explanation": "Downsampling also cuts long-term storage."
+  },
+  {
+   "id": "mcq-101",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "specialised-db",
+   "module": 49,
+   "difficulty": 2,
+   "prompt": "What makes a native graph database fast at multi-hop queries?",
+   "options": [
+    "Every hop scans all tables",
+    "Nodes reference their neighbours directly",
+    "It forbids relationships",
+    "It stores only one node"
+   ],
+   "answerIndex": 1,
+   "hint": "Index-free adjacency.",
+   "explanation": "Traversal cost depends on the part of the graph visited."
+  },
+  {
+   "id": "mcq-102",
+   "type": "mcq",
+   "topic": "databases",
+   "subtopic": "specialised-db",
+   "module": 50,
+   "difficulty": 2,
+   "prompt": "Using geohashes to find nearby drivers, why check neighbouring cells?",
+   "options": [
+    "Geohashes change every second",
+    "One cell covers the whole Earth",
+    "It encrypts the location",
+    "Close points can fall across a cell boundary"
+   ],
+   "answerIndex": 3,
+   "hint": "Edges.",
+   "explanation": "Search the cell and its neighbours, then filter by real distance."
+  },
+  {
+   "id": "mcq-103",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "module": 51,
+   "difficulty": 1,
+   "prompt": "What is the main measure of how well a cache is working?",
+   "options": [
+    "Number of tables",
+    "Hit ratio",
+    "DNS record count",
+    "Replica names"
+   ],
+   "answerIndex": 1,
+   "hint": "How often is it found?",
+   "explanation": "Misses still reach the source."
+  },
+  {
+   "id": "mcq-104",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "module": 52,
+   "difficulty": 2,
+   "prompt": "In cache-aside, what is the usual write path?",
+   "options": [
+    "Write only the cache",
+    "Wait for the TTL without writing",
+    "Write the database, then delete the cache entry",
+    "Delete the database row first"
+   ],
+   "answerIndex": 2,
+   "hint": "The database is the truth.",
+   "explanation": "TTLs and lease protection limit stale data from races."
+  },
+  {
+   "id": "mcq-105",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "module": 53,
+   "difficulty": 3,
+   "prompt": "What weakness of LRU does a large one-off scan expose?",
+   "options": [
+    "It only evicts the largest item",
+    "It never evicts anything",
+    "It loses the database",
+    "It can push out frequently used items"
+   ],
+   "answerIndex": 3,
+   "hint": "Recent is not the same as popular.",
+   "explanation": "LFU or scan-resistant policies help."
+  },
+  {
+   "id": "mcq-106",
+   "type": "mcq",
+   "topic": "caching",
+   "subtopic": "caching",
+   "module": 54,
+   "difficulty": 2,
+   "prompt": "Which is a reason to pick Redis over Memcached?",
+   "options": [
+    "It has no persistence options",
+    "Rich data structures and replication",
+    "It can only store plain strings",
+    "It cannot expire keys"
+   ],
+   "answerIndex": 1,
+   "hint": "Sorted sets.",
+   "explanation": "Memcached is a simple multithreaded cache."
+  },
+  {
+   "id": "mcq-107",
+   "type": "mcq",
+   "topic": "cdn",
+   "subtopic": "cdn",
+   "module": 55,
+   "difficulty": 2,
+   "prompt": "What is an origin shield?",
+   "options": [
+    "A firewall for passwords",
+    "A database follower",
+    "A DNS registrar",
+    "A mid-tier cache that reduces origin requests"
+   ],
+   "answerIndex": 3,
+   "hint": "Edges ask it first.",
+   "explanation": "Misses from many edges are consolidated."
+  },
+  {
+   "id": "mcq-108",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage",
+   "module": 56,
+   "difficulty": 2,
+   "prompt": "How do you usually change one byte of an object in object storage?",
+   "options": [
+    "Change the load balancer",
+    "Upload a new version of the object",
+    "Edit that byte in place",
+    "Run a SQL update"
+   ],
+   "answerIndex": 1,
+   "hint": "Objects are immutable.",
+   "explanation": "Object stores are not databases; S3 reads are strongly consistent since 2020."
+  },
+  {
+   "id": "mcq-109",
+   "type": "mcq",
+   "topic": "storage",
+   "subtopic": "storage",
+   "module": 56,
+   "difficulty": 2,
+   "prompt": "What is a data lake?",
+   "options": [
+    "An in-memory lock service",
+    "A type of load balancer",
+    "A single normalised OLTP table",
+    "Raw data of many formats on cheap storage"
+   ],
+   "answerIndex": 3,
+   "hint": "Schema on read.",
+   "explanation": "Catalogues and table formats help keep it usable."
+  },
+  {
+   "id": "mcq-110",
+   "type": "mcq",
+   "topic": "load-balancing",
+   "subtopic": "load-balancing",
+   "module": 57,
+   "difficulty": 3,
+   "prompt": "What gives cache affinity while limiting remapping when backends change?",
+   "options": [
+    "Plain round robin",
+    "Consistent hashing",
+    "Random choice",
+    "Least connections"
+   ],
+   "answerIndex": 1,
+   "hint": "Same key, same server.",
+   "explanation": "Only a portion of keys move."
+  },
+  {
+   "id": "mcq-111",
+   "type": "mcq",
+   "topic": "networking-and-dns",
+   "subtopic": "networking",
+   "module": 58,
+   "difficulty": 2,
+   "prompt": "Why does real-time voice often use UDP?",
+   "options": [
+    "UDP keeps packets in order",
+    "UDP guarantees delivery",
+    "UDP needs a long handshake",
+    "Late retransmitted data is of little use"
+   ],
+   "answerIndex": 3,
+   "hint": "Freshness beats completeness.",
+   "explanation": "The application handles loss; QUIC builds reliability on top of UDP."
+  },
+  {
+   "id": "mcq-112",
+   "type": "mcq",
+   "topic": "networking-and-dns",
+   "subtopic": "networking",
+   "module": 59,
+   "difficulty": 2,
+   "prompt": "What extra problem do WebSockets create when scaling servers?",
+   "options": [
+    "Finding which server holds a user's connection",
+    "They cannot send from the server",
+    "They work only on one machine",
+    "Each message needs DNS"
+   ],
+   "answerIndex": 0,
+   "hint": "Connections are stateful.",
+   "explanation": "Use a connection registry or pub/sub, and reconnect with jittered backoff."
+  },
+  {
+   "id": "mcq-113",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "architecture",
+   "module": 60,
+   "difficulty": 2,
+   "prompt": "How does a container differ from a virtual machine?",
+   "options": [
+    "It includes its own hardware",
+    "It cannot be moved",
+    "It must run Kubernetes",
+    "It shares the host's kernel"
+   ],
+   "answerIndex": 3,
+   "hint": "What is not duplicated?",
+   "explanation": "Containers are lighter; Kubernetes orchestrates them but is not Docker."
+  },
+  {
+   "id": "mcq-114",
+   "type": "mcq",
+   "topic": "fundamentals",
+   "subtopic": "architecture",
+   "module": 60,
+   "difficulty": 2,
+   "prompt": "What is a sensible starting point for a small new product?",
+   "options": [
+    "One service per table",
+    "Fifty microservices",
+    "A well-structured monolith",
+    "A multi-region mesh"
+   ],
+   "answerIndex": 2,
+   "hint": "Split when there is a reason.",
+   "explanation": "Microservices add network failure and operational cost."
+  },
+  {
+   "id": "open-016",
+   "type": "open",
+   "topic": "storage",
+   "subtopic": "storage-engines",
+   "module": 5,
+   "difficulty": 3,
+   "prompt": "Compare B+ trees and LSM trees and say when you would use each.",
+   "checklist": [
+    "How each handles writes",
+    "How each handles reads",
+    "Compaction and amplification",
+    "Range queries",
+    "A workload for each"
+   ],
+   "hint": "Read cost versus write cost.",
+   "explanation": "A strong answer covers: How each handles writes; How each handles reads; Compaction and amplification; Range queries; A workload for each."
+  },
+  {
+   "id": "open-017",
+   "type": "open",
+   "topic": "databases",
+   "subtopic": "transactions",
+   "module": 10,
+   "difficulty": 3,
+   "prompt": "Explain the isolation levels and the anomaly each one still allows.",
+   "checklist": [
+    "Dirty reads and writes",
+    "Read skew",
+    "Lost updates",
+    "Write skew and phantoms",
+    "Ways to reach serializable"
+   ],
+   "hint": "Start at Read Committed.",
+   "explanation": "A strong answer covers: Dirty reads and writes; Read skew; Lost updates; Write skew and phantoms; Ways to reach serializable."
+  },
+  {
+   "id": "open-018",
+   "type": "open",
+   "topic": "replication",
+   "subtopic": "replication",
+   "module": 23,
+   "difficulty": 3,
+   "prompt": "Why does W + R > N not guarantee linearizability?",
+   "checklist": [
+    "Quorum overlap",
+    "Concurrent writes",
+    "Partially failed writes",
+    "Sloppy quorum",
+    "Read repair timing"
+   ],
+   "hint": "Think about timing and failures.",
+   "explanation": "A strong answer covers: Quorum overlap; Concurrent writes; Partially failed writes; Sloppy quorum; Read repair timing."
+  },
+  {
+   "id": "open-019",
+   "type": "open",
+   "topic": "consistency-and-consensus",
+   "subtopic": "consensus",
+   "module": 29,
+   "difficulty": 3,
+   "prompt": "Walk through a Raft leader election.",
+   "checklist": [
+    "Election timeout and new term",
+    "Candidate requests votes",
+    "One vote per term",
+    "Log up-to-date check",
+    "Majority wins and split votes"
+   ],
+   "hint": "Start with a timeout.",
+   "explanation": "A strong answer covers: Election timeout and new term; Candidate requests votes; One vote per term; Log up-to-date check; Majority wins and split votes."
+  },
+  {
+   "id": "open-020",
+   "type": "open",
+   "topic": "consistency-and-consensus",
+   "subtopic": "distributed-transactions",
+   "module": 26,
+   "difficulty": 3,
+   "prompt": "Compare 2PC, sagas and the outbox pattern.",
+   "checklist": [
+    "2PC prepare and commit",
+    "Blocking",
+    "Compensating actions",
+    "Dual-write problem",
+    "When to use each"
+   ],
+   "hint": "What happens on failure?",
+   "explanation": "A strong answer covers: 2PC prepare and commit; Blocking; Compensating actions; Dual-write problem; When to use each."
+  },
+  {
+   "id": "open-021",
+   "type": "open",
+   "topic": "caching",
+   "subtopic": "caching",
+   "module": 52,
+   "difficulty": 2,
+   "prompt": "Choose a caching strategy for a product page and defend it.",
+   "checklist": [
+    "Cache-aside or alternative",
+    "Invalidation and TTL",
+    "Eviction policy",
+    "Stampede protection",
+    "Behaviour if the cache fails"
+   ],
+   "hint": "Staleness tolerance.",
+   "explanation": "A strong answer covers: Cache-aside or alternative; Invalidation and TTL; Eviction policy; Stampede protection; Behaviour if the cache fails."
+  }
+ ]
+}

@@ -32,9 +32,17 @@ yarn-error.*
 
 # local env files
 .env*.local
+.dev.vars
+.wrangler/
+server/.dev.vars
+server/.wrangler/
+.kilo/
 
 # typescript
 *.tsbuildinfo
+
+# test coverage
+coverage/
 
 example
 
